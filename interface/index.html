@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0d10; --deck:#14161b; --deck2:#1b1e25; --rule:#2b2f38; --text:#e6e4dc; --dim:#8b909b;
+  --gel:#c9c4b2;
+  --head:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:400 15px/1.45 var(--body)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gel);outline-offset:2px}
+h1,h2,h3{font-family:var(--head);font-weight:600;margin:0;letter-spacing:.01em}
+h2{font-size:19px}
+h3{font-size:16px;color:var(--dim)}
+.app{display:grid;grid-template-rows:auto 1fr;height:100vh}
+header{display:flex;align-items:baseline;gap:20px;padding:12px 20px;border-bottom:1px solid var(--rule);border-top:3px solid var(--gel);transition:border-color .4s}
+header h1{font-size:28px}
+header .status{color:var(--dim);font-size:13px;display:flex;gap:16px;flex-wrap:wrap}
+main{display:grid;grid-template-columns:minmax(0,1fr) 470px;min-height:0}
+main>*{min-height:0;overflow:auto}
+aside,.desk{background:var(--deck)}
+aside{border-right:1px solid var(--rule);padding:16px}
+.desk{border-left:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:22px}
+.results{padding:16px 20px}
+.tabs{display:flex;gap:4px;margin-bottom:14px}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:6px 14px 4px;font:600 20px var(--head);color:var(--dim)}
+.tab[aria-selected=true]{color:var(--text);border-color:var(--gel)}
+.search{display:flex;gap:8px;margin-bottom:10px}
+.search{align-items:flex-start}
+.filt{position:relative}
+.filt>summary{list-style:none;cursor:pointer;padding:9px 14px;display:block;white-space:nowrap}
+.filt>summary::-webkit-details-marker{display:none}
+.filt>summary::after{content:" \25BE"}
+.filt[open]>summary{border-color:var(--gel)}
+.filt .panel{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:340px;max-height:70vh;overflow:auto;background:var(--deck);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.filt details.fg{border-bottom:1px solid var(--rule);padding:6px 0}
+.filt details.fg>summary{cursor:pointer;font:600 14px var(--head);padding:2px 0}
+.filt details.fg>.chips,.filt details.fg>.range{margin-top:8px}
+.filt #clearF{margin:10px 0 4px}
+.search input{flex:1;background:var(--deck2);border:1px solid var(--rule);border-radius:6px;padding:9px 12px;min-width:0}
+.btn{background:var(--deck2);border:1px solid var(--rule);border-radius:6px;padding:7px 12px}
+.btn:hover{border-color:var(--gel)}
+.btn.primary{background:var(--text);color:#101114;border-color:var(--text);font-weight:500}
+.btn.primary:hover{background:#fff}
+.btn.small{padding:3px 9px;font-size:13px}
+.btn{color:inherit}
+a.btn{display:inline-block;color:var(--text)}
+.btn.primary{color:#101114}
+.btn[disabled]{opacity:.45;cursor:default}
+.note{color:var(--dim);font-size:13px;margin:0 0 12px}
+.banner{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--deck);border:1px solid var(--rule);border-radius:6px;padding:7px 12px;margin-bottom:12px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.card{position:relative;background:var(--deck);border:1px solid var(--rule);border-radius:6px;overflow:hidden;text-align:left;padding:0;display:block;width:100%}
+.card:hover{border-color:var(--gel)}
+.card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#000}
+.card .cap{padding:7px 9px 8px}
+.card .t{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.sw{display:flex;gap:3px;margin-top:6px;align-items:center}
+.sw i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(255,255,255,.18)}
+.sw span{margin-left:auto;color:var(--dim);font-size:12px}
+.add{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(12,13,16,.82);border:1px solid var(--rule);font-size:18px;line-height:1;display:grid;place-items:center}
+.add:hover{background:var(--text);color:#101114}
+.snd{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--deck);border:1px solid var(--rule);border-radius:6px;padding:8px 12px;margin-bottom:8px}
+.snd svg{width:100%;height:34px;display:block}
+.snd .t{font-size:14px}
+.snd .m{color:var(--dim);font-size:12px}
+.play{width:34px;height:34px;border-radius:50%;border:1px solid var(--rule);background:var(--deck2)}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font:600 16px var(--head);color:var(--dim);padding:0;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--rule);background:none;border-radius:99px;padding:2px 10px;font-size:13px;color:var(--dim);display:inline-flex;gap:6px;align-items:center}
+.chip[aria-pressed=true]{color:#101114;background:var(--text);border-color:var(--text)}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.range{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--dim)}
+.range input{flex:1;accent-color:var(--gel)}
+.empty{color:var(--dim);padding:24px 4px}
+.cue{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:7px;border:1px solid var(--rule);border-radius:6px;margin-bottom:6px;background:var(--deck2)}
+.cue[aria-current=true]{border-color:var(--gel)}
+.cue img{width:44px;height:33px;object-fit:cover;border-radius:3px}
+.cue .t{font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cue .f{display:flex;gap:10px;margin-top:3px;font-size:12px;color:var(--dim);align-items:center}
+.cue .f input{width:52px;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:1px 4px;color:var(--text)}
+.cue .a{display:flex;gap:2px}
+.cue .a button{background:none;border:0;color:var(--dim);padding:2px 5px;border-radius:4px}
+.cue .a button:hover{color:var(--text);background:var(--bg)}
+.plan{background:#08090b;border:1px solid var(--rule);border-radius:6px}
+.plan svg{display:block;width:100%;height:auto}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;font-size:13px;color:var(--dim)}
+.opt label{display:flex;flex-direction:column;gap:3px}
+.opt input[type=number]{background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:3px 6px}
+.opt input[type=range]{accent-color:var(--gel)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.transport{display:flex;gap:10px;align-items:center;margin:8px 0 4px}
+.transport input{flex:1;accent-color:var(--gel)}
+.tl{background:#08090b;border:1px solid var(--rule);border-radius:6px}
+.tl svg{display:block;width:100%;height:64px}
+.msg{font-size:13px;color:var(--dim);white-space:pre-wrap;word-break:break-word}
+.msg.err{color:#e8a08f}
+.msg.ok{color:#a8d5b5}
+textarea{width:100%;min-height:74px;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:7px;font:12px/1.4 ui-monospace,Consolas,monospace}
+details summary{cursor:pointer;color:var(--dim);font-size:13px}
+dialog{background:var(--deck);color:var(--text);border:1px solid var(--rule);border-radius:8px;padding:0;max-width:min(980px,94vw);width:94vw}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+.dlg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:0}
+.dlg .pic{position:relative;background:#000;display:flex;align-items:center;justify-content:center;min-height:200px}
+.dlg .wrap{position:relative;display:inline-block;line-height:0;max-width:100%}
+.dlg .wrap img{display:block;max-width:100%;max-height:78vh;width:auto;height:auto}
+.dlg .wrap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.dlg .side{padding:16px;overflow:auto;max-height:78vh;display:flex;flex-direction:column;gap:10px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:13px}
+dt{color:var(--dim)}dd{margin:0}
+.x{position:absolute;top:8px;left:8px;z-index:2}
+.catbar{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.cardwrap{background:var(--deck);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.cardwrap:hover{border-color:var(--gel)}
+.cardwrap .card{border:0;border-radius:0}
+.pills{display:flex;gap:5px;padding:0 9px 9px;flex-wrap:wrap}
+.pill{border:1px solid var(--rule);background:none;border-radius:99px;padding:1px 9px;font-size:12px;color:var(--text)}
+.pill:hover{border-color:var(--gel);background:var(--deck2)}
+.slot{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:7px;border:1px solid var(--rule);border-radius:6px;margin-bottom:6px;background:var(--deck2)}
+.slot img{width:44px;height:33px;object-fit:cover;border-radius:3px;background:#fff}
+.slot .t{font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .f{display:flex;gap:8px;margin-top:3px;font-size:12px;color:var(--dim)}
+.people{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.pp{position:relative;width:54px;height:72px;padding:0;border:2px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--deck2);cursor:pointer}
+.pp[aria-pressed=true]{border-color:var(--gel)}
+.pp img{width:100%;height:100%;object-fit:cover;border-radius:0}
+.pp span{position:absolute;left:2px;bottom:2px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:0 4px;border-radius:3px}
+.slot select{background:var(--bg);border:1px solid var(--rule);border-radius:4px;color:var(--text);font-size:12px;padding:1px 3px}
+.slot button.rm{background:none;border:0;color:var(--dim);padding:2px 6px;border-radius:4px}
+.slot button.rm:hover{color:var(--text);background:var(--bg)}
+.front{background:#08090b;border:1px solid var(--rule);border-radius:6px;margin-top:8px}
+.front svg{display:block;width:100%;height:auto}
+.nothumb{height:96px;display:flex;align-items:center;justify-content:center;background:var(--deck2);color:var(--dim);font:600 15px var(--head)}
+.director textarea{width:100%;min-height:54px;background:var(--bg);border:1px solid var(--rule);border-radius:6px;color:var(--text);padding:6px 8px;font:inherit;resize:vertical}
+.director .why{margin:8px 0 0;color:var(--text);font-size:13px}
+video.vp{width:100%;max-height:70vh;background:#000;border-radius:6px}
+details.how{margin-top:5px}
+details.how img{width:100%;border-radius:4px;margin-top:6px;background:#14171d}
+.pieces{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.piece{display:grid;grid-template-columns:14px 34px 1fr auto;gap:8px;align-items:center;font-size:12px;color:var(--dim)}
+.piece i{width:14px;height:14px;border-radius:3px;border:1px solid rgba(255,255,255,.2)}
+.piece select,.piece input{background:var(--bg);border:1px solid var(--rule);border-radius:4px;color:var(--text);font-size:12px;padding:1px 3px}
+.piece input{width:46px}
+.overlay{width:100%;border-radius:6px;margin-top:8px;border:1px solid var(--rule);background:#14171d}
+.opt .chk{flex-direction:row;align-items:center;gap:6px}
+.opt select{background:var(--bg);border:1px solid var(--rule);border-radius:4px;color:var(--text);padding:3px 4px}
+.snap{width:100%;border-radius:6px;margin-top:8px;border:1px solid var(--rule);display:none;background:#10131a}
+@media (max-width:1180px){main{grid-template-columns:minmax(0,1fr) 400px}}
+@media (max-width:900px){
+  .app{height:auto}
+  main{grid-template-columns:1fr}
+  main>*{overflow:visible}
+  aside,.desk{border:0;border-top:1px solid var(--rule)}
+  .dlg{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1>Stage Design</h1>
+  <div class="status" id="status"></div>
+</header>
+<main>
+  <section class="results" aria-label="Results">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-image" aria-selected="true">Images</button>
+      <button class="tab" role="tab" id="tab-sound" aria-selected="false">Sounds</button>
+      <button class="tab" role="tab" id="tab-video" aria-selected="false">Videos</button>
+    </div>
+    <form class="search" id="searchForm">
+      <input id="q" type="search" placeholder="Search by words: &quot;blue backlight, fog, empty stage&quot;" aria-label="Search">
+      <details class="filt" id="filtBox"><summary class="btn">Filter</summary><div class="panel" id="filters" aria-label="Filters"></div></details>
+      <button class="btn primary" type="submit">Search</button>
+    </form>
+    <div class="catbar" id="catbar"></div>
+    <p class="note" id="mode"></p>
+    <div id="banner"></div>
+    <div id="results"></div>
+  </section>
+  <section class="desk" aria-label="Stage desk">
+    <div class="director">
+      <h2>Director</h2>
+      <p class="note">Describe the piece in a few words. Search finds candidates in all three datasets, a small local model (Ollama) chooses and explains.</p>
+      <textarea id="brief" spellcheck="false" placeholder="A cold, empty hall. One figure drifts slowly toward a pool of blue light."></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn small primary" id="askBtn">Ask the director</button>
+        <input id="llm" value="qwen2.5:3b" aria-label="Ollama model" style="width:110px;background:var(--bg);border:1px solid var(--rule);border-radius:4px;color:var(--text);padding:3px 6px;font-size:12px">
+        <span class="msg" id="askMsg"></span></div>
+      <p class="why" id="askWhy"></p>
+    </div>
+    <div>
+      <h2>Lighting cues</h2>
+      <p class="note">Each picture becomes a lighting state. Its bright spots turn into spotlights. Any picture can be a lighting reference.</p>
+      <div id="cues"></div>
+    </div>
+    <div>
+      <h2>Set design</h2>
+      <p class="note">Choose one hand-drawn design. It is read as backdrop, wings, platforms, stairs (stacked blocks), columns and sculptures (revolved from the outline). Check the reading below and change any piece.</p>
+      <div id="setSlot"></div>
+      <div id="set2Slot"></div>
+    </div>
+    <div>
+      <h2>Costumes</h2>
+      <p class="note">Each costume is read (head, shoulders, waist, colours, skirt or trousers) and worn by a 3D mannequin that moves with the sound and the lights.</p>
+      <div id="costumeSlot"></div>
+    </div>
+    <div>
+      <h2>Movement (video)</h2>
+      <p class="note">A video (people tracked with YOLO pose) or a saved choreography. The characters walk its paths and raise their arms when the tracked people do.</p>
+      <div id="moveSlot"></div>
+    </div>
+    <div>
+      <h2>Sound</h2>
+      <div id="score" class="note">No sound chosen. Open the Sounds tab and press "Use as sound".</div>
+    </div>
+    <div>
+      <div class="opt">
+        <label>Length (s)<input type="number" id="oSeconds" value="30" min="6" max="240"></label>
+        <div class="note" id="lenHint" style="margin:-4px 0 4px"></div>
+        <label>Sound reaction <input type="range" id="oReact" min="0" max="1" step="0.05" value="0.8"></label>
+        <label>Haze <input type="range" id="oHaze" min="0" max="1" step="0.05" value="0.35"></label>
+        <label>Camera<select id="oCam"><option value="pov" selected>First person (the actor's eyes)</option><option value="follow">Follow a costume</option><option value="cycle">Cycle at every cue</option><option value="wide">Wide shot (fixed, from the front)</option></select></label>
+        <label>Camera subject<select id="oSubj"></select></label>
+        <div hidden id="fixedOpts">
+        <label class="chk">Stage dressing <select id="oDress"><option value="none" selected>Bare stage (only the set and the dancers)</option><option value="theatre">West End theatre (the curtain opens)</option><option value="theatre_open">West End theatre (curtain already open)</option></select></label>
+          <label class="chk"><input type="checkbox" id="oDance" checked> Characters move to sound and light</label>
+          <label class="chk"><input type="checkbox" id="oRoam" checked> Characters walk all over the stage</label>
+          <label class="chk"><input type="checkbox" id="oLook" checked> Cinematic look (reflective floor, light beams, lamps, depth of field)</label>
+          <label class="chk"><input type="checkbox" id="oFollow" checked> Front lights follow them</label>
+          <label class="chk"><input type="checkbox" id="oWrap" checked> Wrap the costume drawing on the mannequin</label>
+          <label class="chk"><input type="checkbox" id="oFill" checked> Stretch the drawing to fill the whole back wall and the stage width (off = keep its proportions)</label>
+          <label class="chk"><input type="checkbox" id="oCloth"> Cloth physics for skirts, robes and dresses (the garment is simulated by Blender; slower)</label>
+          <label class="chk"><input type="checkbox" id="oFront"> Dancers always stay on the front of the stage, in front of the set</label>
+          <label class="chk"><input type="checkbox" id="oSpot" checked> A follow spot on every dancer that always stays on them</label>
+          <label class="chk"><input type="checkbox" id="o3d" checked> Use the 3D pose (MotionBERT) when section 6f has computed it</label>
+        <label><input type="checkbox" id="oCurtain"> Curtain opens first, dancers start when it is open, music fades out and the curtain closes</label>
+        <label>Curtain opens by second<input type="number" id="oIntro" value="4" min="2" max="30" style="width:64px"></label>
+        <label>Ending (fade and close), seconds<input type="number" id="oOutro" value="6" min="3" max="30" style="width:64px"></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="oSolid"> 3D mode: build round shapes, columns, platforms and stairs as solid forms (off = flat picture fragments)</label>
+        <label class="chk"><input type="checkbox" id="oPath" checked> The dancers walk along the path I draw (the set moves out of its way)</label>
+        <div class="pathBox" style="grid-column:1/-1">
+          <svg id="pathSvg" viewBox="-6.2 -0.2 12.4 8.4" preserveAspectRatio="none" style="width:100%;max-width:560px;aspect-ratio:12.4/8.4;background:#0f1218;border:1px solid #2b2f38;border-radius:6px;touch-action:none;cursor:crosshair;user-select:none"></svg>
+          <div class="note">Choose the dancer, then draw that dancer's path with the mouse on this plan (the audience is at the bottom). Each dancer can have their own path. <select id="pathWho" aria-label="Dancer"></select> <button id="pathClear" type="button" class="btn small">Clear this path</button> <button id="pathClearAll" type="button" class="btn small">Clear all</button> <span id="pathInfo"></span></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2>Stage plan</h2>
+      <div class="plan"><svg id="plan" viewBox="-7 0 14 13.6" role="img" aria-label="Top view of the stage with lights"></svg></div>
+      <div class="transport">
+        <button class="btn small" id="playBtn" disabled>Play</button>
+        <input type="range" id="scrub" min="0" max="1" step="0.05" value="0" aria-label="Time" disabled>
+        <span class="note" id="clock" style="margin:0;min-width:70px;text-align:right">0.0 s</span>
+      </div>
+      <p class="msg" id="audioMsg" style="margin:0 0 6px"></p>
+      <div class="tl"><svg id="tl" viewBox="0 0 1000 64" preserveAspectRatio="none"></svg></div>
+      <div class="front"><svg id="front" viewBox="-6.5 -0.2 13 7.4" role="img" aria-label="Front view of the set and costumes"></svg></div>
+      <div class="row" style="margin-top:8px"><button class="btn small" id="snapBtn" disabled>3D snapshot</button>
+        <select id="snapView" aria-label="Snapshot view" style="background:var(--bg);border:1px solid var(--rule);border-radius:4px;color:var(--text);padding:3px 4px"><option value="pic,0">From the audience, with the pictures</option><option value="24,-62">From the house, high</option><option value="8,-90">Audience view</option><option value="88,-90">From above</option><option value="20,-20">From the side</option></select>
+        <span class="note" style="margin:0">Drawn here with the same geometry that Blender gets.</span></div>
+      <img id="snapImg" class="snap" alt="3D snapshot of the stage">
+    </div>
+    <div>
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="buildBtn" disabled>Build stage</button><span class="msg" id="buildMsg"></span></div>
+      <div id="agentLog" class="note"></div>
+      <div class="row" style="margin-top:8px"><button class="btn small" id="saveMoveBtn" disabled>Save choreography to the dataset</button><span class="msg" id="saveMsg"></span></div>
+      <p class="msg" id="ctxMsg" style="margin-top:8px"></p>
+    </div>
+    <div>
+      <h2>Blender</h2>
+      <p class="note">Sends the stage to Blender through MCP. Work on a copy of your .blend file.</p>
+      <details><summary>MCP server command</summary>
+        <textarea id="srv" spellcheck="false"></textarea>
+      </details>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" id="chkBtn">Test connection</button>
+        <button class="btn small" id="pingBtn">Add test cube</button>
+        <button class="btn small primary" id="sendBtn" disabled>Send to Blender</button>
+        <button class="btn small" id="renderBtn" disabled>Render frame</button>
+        <a class="btn small" id="dlBtn" style="text-decoration:none;pointer-events:none;opacity:.45">Download script</a>
+      </div>
+      <p class="msg" id="blMsg" style="margin-top:8px"></p>
+      <img id="renderImg" alt="" style="display:none;width:100%;border-radius:6px;margin-top:8px">
+    </div>
+  </section>
+</main>
+</div>
+<dialog id="dlg"></dialog>
+
+<script>
+const GEL={red:"#C9402F",orange:"#D9702A",amber:"#E59A2B",yellow:"#D8C23A",green:"#4E9A71",cyan:"#3AA6B0",blue:"#3F6FB5",violet:"#7E6BB5",magenta:"#B5559A",white:"#E8E6DC"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const st={fopen:{},set:null,costumes:[],tab:"image",filters:{image:{},sound:{},video:{}},meta:null,items:[],byUid:{},cues:[],sound:null,scene:null,t:0,playing:false,audio:null,raf:0,curves:{},setOv:{},setInfo:null,costInfo:{},motion:null,paths:[[]],pathSel:0};
+
+async function api(url,body){
+  const r=await fetch(url,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:undefined);
+  return r.json();
+}
+function remember(items){items.forEach(i=>st.byUid[i.uid]=i)}
+function gelOf(it){const l=it.lighting;if(!l)return"#c9c4b2";const lt=(l.lights||[])[0];return lt?lt.hex||GEL[l.gel_name]||"#c9c4b2":(GEL[l.gel_name]&&l.gel_name!=="white"?GEL[l.gel_name]:(l.palette||[])[0]||"#c9c4b2")}
+
+/* ---------- filters ---------- */
+function chipGroup(title,key,list,swatch){
+  if(!list||!list.length)return"";
+  const cur=st.filters[st.tab][key]||[];
+  return `<details class="fg" data-fg="${esc(title)}"${st.fopen[title]?" open":""}><summary>${title}</summary><div class="chips">${list.map(([v,n])=>`<button class="chip" type="button" data-k="${key}" data-v="${esc(v)}" aria-pressed="${cur.includes(v)}">${swatch?`<i style="background:${GEL[v]||"#888"}"></i>`:""}${esc(v)} <span>${n}</span></button>`).join("")}</div></details>`;
+}
+function renderFilters(){
+  const f=st.meta.facets,F=st.filters[st.tab];
+  let h="";
+  if(st.tab==="image"){
+    h+=chipGroup("Gel colour","gel",f.gel,true)+chipGroup("Light comes from","direction",f.direction)+chipGroup("Key","key",f.key)+chipGroup("Warmth","warmth",f.warmth)+chipGroup("Set detail","complexity",f.complexity);
+    h+=`<details class="fg" data-fg="Brightness"${st.fopen.Brightness?" open":""}><summary>Brightness</summary><div class="range"><input type="range" id="fbMin" min="0" max="1" step="0.05" value="${(F.brightness||[0,1])[0]}" aria-label="Minimum brightness"><input type="range" id="fbMax" min="0" max="1" step="0.05" value="${(F.brightness||[0,1])[1]}" aria-label="Maximum brightness"></div></details>`;
+    h+=`<details class="fg" data-fg="Bright sources"${st.fopen["Bright sources"]?" open":""}><summary>Bright sources (at least)</summary><div class="range"><input type="range" id="fLights" min="0" max="8" step="1" value="${F.min_lights||0}"><span id="fLightsV">${F.min_lights||0}</span></div></details>`;
+    h+=chipGroup("Found by YOLO","objects",f.objects);
+  }else if(st.tab==="video"){
+    h+=chipGroup("People","people",f.people)+chipGroup("Activity","activity",f.activity)+chipGroup("Light","vbright",f.vbright)+chipGroup("Source","source",f.vsource);
+  }else{
+    h+=chipGroup("Tone","tone",f.tone)+chipGroup("Dynamics","dynamics",f.dynamics)+chipGroup("Rhythm","rhythm",f.rhythm);
+  }
+  if(st.tab!=="video")h+=chipGroup("Source","source",f.source);
+  h+=`<button class="btn small" id="clearF" type="button">Clear filters</button>`;
+  $("#filters").innerHTML=h;
+}
+document.addEventListener("click",e=>{const b=$("#filtBox");if(b&&b.open&&!b.contains(e.target))b.open=false});
+$("#filters").addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.fg)st.fopen[d.dataset.fg]=d.open},true);
+$("#filters").addEventListener("click",e=>{
+  const c=e.target.closest(".chip");
+  if(c){const F=st.filters[st.tab],k=c.dataset.k,v=c.dataset.v;const a=F[k]||(F[k]=[]);const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);if(!a.length)delete F[k];renderFilters();search();}
+  if(e.target.id==="clearF"){st.filters[st.tab]={};renderFilters();search();}
+});
+$("#filters").addEventListener("input",e=>{
+  const F=st.filters[st.tab];
+  if(e.target.id==="fbMin"||e.target.id==="fbMax"){let a=+$("#fbMin").value,b=+$("#fbMax").value;if(a>b)[a,b]=[b,a];F.brightness=[a,b];if(a===0&&b===1)delete F.brightness;}
+  if(e.target.id==="fLights"){F.min_lights=+e.target.value;$("#fLightsV").textContent=e.target.value;if(!F.min_lights)delete F.min_lights;}
+});
+$("#filters").addEventListener("change",e=>{if(["fbMin","fbMax","fLights"].includes(e.target.id))search();});
+
+/* ---------- search + results ---------- */
+async function search(){
+  const body={q:$("#q").value,medium:st.tab,filters:st.filters[st.tab],limit:100000};
+  $("#results").innerHTML='<p class="empty">Searching…</p>';
+  const r=await api("/api/search",body);
+  $("#banner").innerHTML="";
+  $("#mode").textContent=`${r.total} found. Matching by ${r.mode}.`;
+  showItems(r.items);
+}
+function showItems(items){
+  st.items=items;remember(items);
+  if(!items.length){$("#results").innerHTML='<p class="empty">Nothing matches. Remove a filter or try other words.</p>';return;}
+  $("#results").innerHTML=st.tab==="image"?`<div class="grid">${items.map(imgCard).join("")}</div>`:st.tab==="video"?`<div class="grid">${items.map(vidCard).join("")}</div>`:items.map(sndRow).join("");
+  if(st.tab==="sound"){                             // draw the wave of every sound, each one when it scrolls into view
+    const byUid={};items.forEach(i=>byUid[i.uid]=i);
+    if(window.__miniObs)window.__miniObs.disconnect();
+    const draw=e=>{if(e.isIntersecting){window.__miniObs.unobserve(e.target);const u=e.target.id.slice(5);if(byUid[u])drawMini(byUid[u])}};
+    if("IntersectionObserver" in window){window.__miniObs=new IntersectionObserver(es=>es.forEach(draw),{rootMargin:"600px"});document.querySelectorAll('svg[id^="mini-"]').forEach(el=>window.__miniObs.observe(el))}
+    else items.forEach(drawMini);
+  }
+}
+function imgCard(i){
+  const pal=(i.lighting?.palette||[]).slice(0,4);
+  const pills=`<button class="pill" data-add="${i.uid}" title="Use its light as a cue">+ cue</button>`+
+    (i.category==="drawing"?`<button class="pill" data-set="${i.uid}" title="Use as the set design">as set</button><button class="pill" data-set2="${i.uid}" title="The set changes to this design later in the piece (up to 3 scenes)">as next scene</button>`:"")+
+    (i.category==="costume"?`<button class="pill" data-costume="${i.uid}" title="Put this costume on stage">+ costume</button>`:"");
+  return `<div class="cardwrap"><button class="card" data-open="${i.uid}"><img loading="lazy" src="/media/${i.uid}?w=360" alt="${esc(i.title)}"><div class="cap"><div class="t">${esc(i.title)}</div><div class="sw">${pal.map(c=>`<i style="background:${c}"></i>`).join("")}<span>${esc(i.lighting?.direction||"")}</span></div></div></button><div class="pills">${pills}</div></div>`;
+}
+function vidCard(i){
+  const kf=(i.keyframes||[])[0];
+  const thumb=kf?`<img loading="lazy" src="/media/${kf.uid}?w=360" alt="${esc(i.title)}">`:`<div class="nothumb">${i.medium==="motion"?"choreography":"video"}</div>`;
+  const pills=(i.medium==="video"?`<button class="pill" data-vplay="${i.uid}" title="Watch the video">▶ play</button><button class="pill" data-vcue="${i.uid}" title="Use key frames of the video as lighting cues">+ light cues</button>`:"")+`<button class="pill" data-motion="${i.uid}" title="Characters walk the paths of this video">use movement</button>`;
+  return `<div class="cardwrap"><div class="card" style="cursor:default">${thumb}<div class="cap"><div class="t">${esc(i.title)}</div><div class="sw"><span>${esc(i.info||"")}</span></div></div></div><div class="pills">${pills}</div></div>`;
+}
+function sndRow(i){
+  const s=i.sound||{};
+  return `<div class="snd"><button class="play" data-play="${i.uid}" aria-label="Play ${esc(i.title)}">▶</button><div><div class="t">${esc(i.title)}</div><svg id="mini-${i.uid}" viewBox="0 0 200 34" preserveAspectRatio="none"></svg><div class="m">${esc(s.brightness_label||"")} tone, ${esc(s.dynamics_label||"")}, ${esc(s.onsets_per_s_label||"")} rhythm, ${s.duration||"?"} s · ${esc(i.source)}</div></div><div class="row" style="flex-direction:column;align-items:stretch"><button class="btn small" data-score="${i.uid}">Use as sound</button><button class="btn small" data-similar="${i.uid}">Similar</button></div></div>`;
+}
+async function getCurve(uid){
+  if(st.curves[uid])return st.curves[uid];
+  const r=await fetch("/api/curve/"+uid);if(!r.ok)return null;return st.curves[uid]=await r.json();
+}
+async function drawMini(i){
+  const c=await getCurve(i.uid),el=document.getElementById("mini-"+i.uid);if(!c||!el)return;
+  const n=c.rms.length,step=Math.max(1,Math.floor(n/100));let d="M0 17";
+  for(let k=0;k<n;k+=step){const x=k/(n-1)*200,h=c.rms[k]*15;d+=` L${x.toFixed(1)} ${(17-h).toFixed(1)}`}
+  for(let k=n-1;k>=0;k-=step){const x=k/(n-1)*200,h=c.rms[k]*15;d+=` L${x.toFixed(1)} ${(17+h).toFixed(1)}`}
+  el.innerHTML=`<path d="${d}Z" fill="#8b909b"/>`;
+}
+$("#results").addEventListener("click",async e=>{
+  const t=e.target.closest("[data-open],[data-add],[data-set],[data-set2],[data-costume],[data-play],[data-score],[data-similar],[data-vplay],[data-vcue],[data-motion]");if(!t)return;
+  if(t.dataset.vplay)playVideo(t.dataset.vplay);
+  else if(t.dataset.vcue)videoCues(t.dataset.vcue);
+  else if(t.dataset.motion)setMotion(t.dataset.motion);
+  else if(t.dataset.add)addCue(t.dataset.add);
+  else if(t.dataset.set)setSet(t.dataset.set);
+  else if(t.dataset.set2)setSet2(t.dataset.set2);
+  else if(t.dataset.costume)addCostume(t.dataset.costume);
+  else if(t.dataset.open)openDetail(t.dataset.open);
+  else if(t.dataset.play)togglePreview(t);
+  else if(t.dataset.score)setScore(t.dataset.score);
+  else if(t.dataset.similar)showSimilar(t.dataset.similar);
+});
+let prev=null;
+function togglePreview(btn){
+  if(prev){prev.audio.pause();prev.btn.textContent="▶";const same=prev.btn===btn;prev=null;if(same)return;}
+  const a=new Audio("/media/"+btn.dataset.play);a.play();btn.textContent="❚❚";a.onended=()=>{btn.textContent="▶";prev=null};prev={audio:a,btn};
+}
+async function showSimilar(uid){
+  const r=await api("/api/similar/"+uid);
+  const base=st.byUid[uid];
+  $("#banner").innerHTML=`<div class="banner"><span>Similar to "${esc(base?.title||uid)}", compared by ${esc(r.basis)}.</span><button class="btn small" id="clearSim">Back to search</button></div>`;
+  $("#clearSim").onclick=search;
+  $("#mode").textContent="";
+  if(dlg.open)dlg.close();
+  showItems(r.items);
+}
+
+/* ---------- detail dialog ---------- */
+const dlg=$("#dlg");
+async function openDetail(uid){
+  const it=await api("/api/item/"+uid);remember([it]);
+  const l=it.lighting||{};
+  dlg.innerHTML=`<div class="dlg"><div class="pic"><button class="btn small x" id="dClose">Close</button><div class="wrap"><img id="dImg" src="/media/${uid}?w=1200" alt="${esc(it.title)}"><svg id="dOver" viewBox="0 0 100 100"></svg></div></div>
+  <div class="side"><h2>${esc(it.title)}</h2><p style="margin:0">${esc(it.info)}</p>
+  <dl><dt>Key</dt><dd>${esc(l.key)}</dd><dt>Warmth</dt><dd>${esc(l.warmth_label)}</dd><dt>Gel</dt><dd>${esc(l.gel_name)}</dd><dt>Light from</dt><dd>${esc(l.direction)}</dd><dt>Bright sources</dt><dd>${l.n_lights}</dd><dt>Brightness</dt><dd>${(l.brightness??0).toFixed(2)}</dd><dt>Set detail</dt><dd>${esc(it.complexity)}</dd><dt>Objects</dt><dd>${esc((it.objects||[]).join(", ")||"none found")}</dd><dt>Source</dt><dd>${it.page_url?`<a href="${esc(it.page_url)}" target="_blank" rel="noopener" style="color:var(--gel)">${esc(it.source)}</a>`:esc(it.source)}</dd></dl>
+  <div class="row"><label class="note" style="margin:0">Category <select id="dCat">${["photo","drawing","costume"].map(c=>`<option value="${c}"${it.category===c?" selected":""}>${esc(st.meta.facets.category_labels[c])}</option>`).join("")}</select></label><span class="note" style="margin:0">${esc(it.category_reason||"")}</span></div>
+  <div class="row"><button class="btn primary" id="dAdd">Add as cue</button>${it.category==="drawing"?'<button class="btn" id="dSet">Use as set</button>':""}${it.category==="costume"?'<button class="btn" id="dCos">Add costume</button>':""}<button class="btn" id="dSim">Find similar</button><label class="note" style="margin:0"><input type="checkbox" id="dLights" checked> Show detected lights</label></div>
+  <p class="note">${esc(it.description||"")}</p></div></div>`;
+  const drawLights=()=>{const im=$("#dImg"),W=im.naturalWidth||100,H=im.naturalHeight||100,m=Math.max(W,H),ov=$("#dOver");ov.setAttribute("viewBox",`0 0 ${W} ${H}`);
+    ov.innerHTML=(l.lights||[]).map(L=>`<circle cx="${L.x*W}" cy="${L.y*H}" r="${Math.max(m*.03,L.r*m*1.8)}" fill="none" stroke="#fff" stroke-width="${m*.004}"/><circle cx="${L.x*W}" cy="${L.y*H}" r="${m*.005}" fill="${L.hex||"#fff"}"/>`).join("")};
+  $("#dImg").onload=drawLights;if($("#dImg").complete)drawLights();
+  $("#dClose").onclick=()=>dlg.close();$("#dAdd").onclick=()=>{addCue(uid);dlg.close()};
+  if($("#dSet"))$("#dSet").onclick=()=>{setSet(uid);dlg.close()};
+  if($("#dCos"))$("#dCos").onclick=()=>{addCostume(uid);dlg.close()};
+  $("#dCat").onchange=async e=>{const r=await api("/api/category",{uid,category:e.target.value});if(r.ok){st.meta.facets=r.facets;renderCatbar();dlg.close();search()}};$("#dSim").onclick=()=>showSimilar(uid);
+  $("#dLights").onchange=e=>{$("#dOver").style.display=e.target.checked?"":"none"};
+  dlg.showModal();
+}
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+
+/* ---------- cue sheet ---------- */
+function addCue(uid){
+  if(st.cues.some(c=>c.uid===uid))return;
+  const last=st.cues[st.cues.length-1];
+  st.cues.push({uid,time:last?last.time+8:0,fade:last?3:0});
+  invalidate();renderCues();
+}
+function renderCues(){
+  const box=$("#cues");
+  if(!st.cues.length){box.innerHTML='<p class="note">No cues yet. Press + on the pictures whose light you want on stage.</p>';}
+  else box.innerHTML=st.cues.map((c,i)=>{const it=st.byUid[c.uid]||{title:c.uid};return `<div class="cue" data-i="${i}"><img src="/media/${c.uid}?w=120" alt=""><div style="min-width:0"><div class="t">${i+1}. ${esc(it.title)}</div><div class="f"><label>at <input type="number" step="0.5" min="0" value="${c.time}" data-f="time"> s</label><label>fade <input type="number" step="0.5" min="0" value="${c.fade}" data-f="fade"> s</label></div></div><div class="a"><button data-m="up" aria-label="Move up">↑</button><button data-m="down" aria-label="Move down">↓</button><button data-m="del" aria-label="Remove cue">✕</button></div></div>`}).join("");
+  $("#buildBtn").disabled=!st.cues.length;
+}
+$("#cues").addEventListener("click",e=>{
+  const b=e.target.closest("[data-m]");if(!b)return;const i=+b.closest(".cue").dataset.i;
+  if(b.dataset.m==="del")st.cues.splice(i,1);
+  if(b.dataset.m==="up"&&i>0)[st.cues[i-1],st.cues[i]]=[st.cues[i],st.cues[i-1]];
+  if(b.dataset.m==="down"&&i<st.cues.length-1)[st.cues[i+1],st.cues[i]]=[st.cues[i],st.cues[i+1]];
+  invalidate();renderCues();
+});
+$("#cues").addEventListener("change",e=>{
+  const f=e.target.dataset.f;if(!f)return;st.cues[+e.target.closest(".cue").dataset.i][f]=Math.max(0,+e.target.value||0);invalidate();
+});
+async function setScore(uid){
+  st.sound=uid;const it=st.byUid[uid];
+  $("#score").innerHTML=`<div style="color:var(--text)">${esc(it.title)}</div><div class="m">${esc(it.info)}</div><button class="btn small" id="noScore" style="margin-top:6px">Remove sound</button>`;
+  $("#noScore").onclick=()=>{st.sound=null;$("#score").textContent='No sound chosen. Open the Sounds tab and press "Use as sound".';lenHint();invalidate()};
+  lenHint();invalidate();
+}
+
+/* ---------- set, costumes, categories ---------- */
+function renderCatbar(){
+  const box=$("#catbar");
+  if(st.tab!=="image"||!st.meta||!st.meta.facets.category){box.innerHTML=st.tab==="image"?'<p class="note">Old server is still running: stop it and start the interface again to get the categories.</p>':"";return}
+  const f=st.meta.facets,cur=(st.filters.image.category||[])[0]||"",total=f.counts.image;
+  const b=(v,label,n)=>`<button class="chip" type="button" data-cat="${v}" aria-pressed="${cur===v}">${esc(label)} <span>${n}</span></button>`;
+  box.innerHTML=b("","All images",total)+f.category.map(([c,n])=>b(c,f.category_labels[c],n)).join("");
+}
+$("#catbar").addEventListener("click",e=>{const c=e.target.closest("[data-cat]");if(!c)return;const F=st.filters.image;if(c.dataset.cat)F.category=[c.dataset.cat];else delete F.category;renderCatbar();search()});
+function playVideo(uid){
+  const it=st.byUid[uid]||{title:uid};
+  dlg.innerHTML=`<div style="padding:14px;max-width:820px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(it.title)}</h2><button class="btn small" id="vClose">Close</button></div><video class="vp" controls src="/media/${uid}"></video><p class="note">${esc(it.info||"")}${it.page_url?` · <a href="${esc(it.page_url)}" target="_blank" rel="noopener" style="color:var(--text)">source page</a>`:""}</p></div>`;
+  $("#vClose").onclick=()=>{dlg.querySelector("video").pause();dlg.close()};dlg.showModal();
+}
+function videoCues(uid){
+  const it=st.byUid[uid];if(!it||!it.keyframes)return;
+  const ks=it.keyframes.filter(k=>k.uid).slice(0,4);
+  ks.forEach(k=>st.byUid[k.uid]={uid:k.uid,title:`${it.title.slice(0,30)} @ ${Math.round(k.time)}s`,lighting:{},category:"photo"});
+  ks.forEach(k=>addCue(k.uid));
+}
+function sceneAt(sp,t){let k=0;(sp.scenes||[]).forEach((s,i)=>{if(t>=s.start-1e-6)k=i});return k}
+st.people={};
+async function loadPeople(uid){
+  if(!uid||st.people[uid])return;
+  st.people[uid]={list:[]};
+  try{const r=await fetch("/api/people?uid="+encodeURIComponent(uid)).then(x=>x.json());st.people[uid]={list:r.people||[]}}catch(e){}
+  renderCostumes();
+}
+function setMotion(uid){st.motion=uid;loadPeople(uid);renderMotion();renderCostumes();invalidate()}
+function renderMotion(){
+  const box=$("#moveSlot");
+  if(!st.motion){box.innerHTML='<p class="note">No movement chosen. In Videos press "use movement". Without one the characters follow the sound and the lights.</p>';return}
+  const it=st.byUid[st.motion]||{title:st.motion,info:""};
+  box.innerHTML=`<div class="slot"><div class="nothumb" style="height:44px;width:60px;font-size:12px">${it.medium==="motion"?"motion":"video"}</div><div style="min-width:0"><div class="t">${esc(it.title)}</div><div class="f" style="color:var(--dim)">${esc(it.info||"")}</div></div><button class="rm" id="rmMove" aria-label="Remove movement">✕</button></div>`;
+  $("#rmMove").onclick=()=>{st.motion=null;renderMotion();invalidate()};
+}
+st.extra=[];
+const MAX_SCENES=3;
+function lenHint(){
+  const L=+$("#oSeconds").value||30,it=st.sound&&st.byUid[st.sound],d=it&&it.sound&&it.sound.duration;
+  $("#lenHint").textContent=d?`The sound is ${d.toFixed(0)} s long (only its first 60 s are read). The piece lasts the shorter one: ${Math.min(L,d).toFixed(0)} s.`:`No sound chosen: the piece lasts ${L} s.`;
+}
+$("#oSeconds").addEventListener("input",()=>{lenHint();spreadScenes();renderSet2()});
+function seconds(){return +$("#oSeconds").value||30}
+function spreadScenes(){
+  const n=st.extra.length+1,T=seconds();
+  st.extra.forEach((x,k)=>{if(!x.manual)x.start=Math.max(1,Math.round(T*(k+1)/n))});
+}
+function setSet2(uid){
+  if(st.extra.length>=MAX_SCENES-1){$("#set2Slot").insertAdjacentHTML("afterbegin",'<p class="msg err">At most 3 scenes. Remove one first.</p>');return}
+  st.extra.push({uid,start:0,manual:false});spreadScenes();renderSet2();invalidate();
+}
+function renderSet2(){
+  const box=$("#set2Slot");
+  if(!st.extra.length){box.innerHTML='<p class="note">Optional: in Images, open "Set design" and press "as next scene". The set changes to that drawing during the piece. Up to 3 scenes in all.</p>';return}
+  box.innerHTML=`<p class="note" style="margin:0 0 6px">${st.extra.length+1} scenes. Scene 1 is the set above.</p>`+st.extra.map((x,k)=>{
+    const it=st.byUid[x.uid]||{title:x.uid};
+    return `<div class="slot" data-k="${k}"><img src="/media/${x.uid}?w=120" alt=""><div style="min-width:0"><div class="t">Scene ${k+2}: ${esc(it.title)}</div><div class="f">starts at second <input type="number" class="sceneStart" min="1" max="600" value="${x.start}" style="width:64px"></div></div><button class="rm" data-rmscene aria-label="Remove scene ${k+2}">✕</button></div>`}).join("")+'<button class="btn small" id="spreadBtn" type="button">Spread the changes evenly</button>';
+}
+$("#set2Slot").addEventListener("change",e=>{
+  if(!e.target.classList.contains("sceneStart"))return;
+  const k=+e.target.closest(".slot").dataset.k;st.extra[k].start=Math.max(1,+e.target.value||1);st.extra[k].manual=true;invalidate();
+});
+$("#set2Slot").addEventListener("click",e=>{
+  if(e.target.closest("[data-rmscene]")){st.extra.splice(+e.target.closest(".slot").dataset.k,1);spreadScenes();renderSet2();invalidate()}
+  else if(e.target.id==="spreadBtn"){st.extra.forEach(x=>x.manual=false);spreadScenes();renderSet2();invalidate()}
+});
+const ROLES=["backdrop","platform","stairs","column","wing","hanging","sculpture","scenery","off"];
+function setSet(uid){st.set=uid;st.setOv={};st.setInfo=null;renderSet();invalidate();readSet(false)}
+async function readSet(force){
+  if(!st.set)return;const uid=st.set;
+  const m=$("#setMsg");if(m){m.className="msg";m.textContent="Reading the drawing… the first time can take a minute."}
+  const r=await api("/api/set_analysis",{uid,force:!!force,detail:st.setDetail||"high"});
+  if(st.set!==uid)return;
+  st.setInfo=r.error?{error:r.error}:r.info;st.setStamp=Date.now();
+  renderSet();if(force)invalidate();
+}
+function renderSet(){
+  const box=$("#setSlot");
+  if(!st.set){box.innerHTML='<p class="note">No set yet. In Images, open "Set design" and press "as set".</p>';return}
+  const it=st.byUid[st.set]||{title:st.set},inf=st.setInfo;
+  let h=`<div class="slot"><img src="/media/${st.set}?w=120" alt=""><div style="min-width:0"><div class="t">${esc(it.title)}</div></div><button class="rm" id="rmSet" aria-label="Remove set">✕</button></div><p class="msg" id="setMsg"></p>`;
+  if(!inf)h+='';
+  else if(inf.error)h+=`<p class="msg err">${esc(inf.error)}</p>`;
+  else{
+    if(inf.overlay)h+=`<img class="overlay" src="/api/cutout?path=${encodeURIComponent(inf.overlay)}&v=${st.setStamp||0}" alt="The drawing with every piece coloured by its role">`;
+    h+='<div class="pieces">'+(inf.pieces||[]).map(p=>{const o=st.setOv[p.id]||{},role=o.role||p.role,steps=o.steps??p.steps??0;
+      return `<div class="piece" data-id="${p.id}"><i style="background:${p.color}"></i><span>${p.id}</span><select data-k="role">${ROLES.map(r=>`<option${r===role?" selected":""}>${r}</option>`).join("")}</select><span>${role==="stairs"?`steps <input type="number" data-k="steps" min="3" max="12" value="${steps||5}">`:""}</span></div>`}).join("")+'</div>';
+    h+=`<div class="row" style="margin-top:8px"><select id="setDetail" aria-label="Detail of the reading">${["normal","high","very high"].map(d=>`<option value="${d}"${(st.setDetail||"high")===d?" selected":""}>Detail: ${d}</option>`).join("")}</select><button class="btn small" id="reSet">Read again</button><span class="note" style="margin:0">${esc(inf.method||"")} segmentation, depth: ${esc(inf.depth||"")}</span></div>`;
+  }
+  box.innerHTML=h;
+  $("#rmSet").onclick=()=>{st.set=null;st.setInfo=null;st.setOv={};renderSet();invalidate()};
+  const re=$("#reSet");if(re)re.onclick=()=>{const d=$("#setDetail");st.setDetail=d?d.value:"normal";readSet(true)};
+}
+$("#setSlot").addEventListener("change",e=>{
+  const row=e.target.closest(".piece");if(!row)return;
+  const id=row.dataset.id,o=st.setOv[id]=st.setOv[id]||{};
+  o[e.target.dataset.k]=e.target.dataset.k==="steps"?+e.target.value:e.target.value;
+  if(e.target.dataset.k==="role"){renderSet()}
+  invalidate();
+});
+async function readCostume(uid){
+  if(st.costInfo[uid])return;
+  st.costInfo[uid]={wait:true};renderCostumes();
+  const r=await api("/api/costume_analysis",{uid});
+  st.costInfo[uid]=r.error?{error:r.error}:r;renderCostumes();
+}
+function addCostume(uid){
+  if(st.costumes.some(c=>c.uid===uid))return;
+  const ag=(st.agents||[]);
+  st.costumes.push({uid,side:["left","centre","right"][st.costumes.length%3],depth:"mid",agent:ag.length?ag[st.costumes.length%ag.length].name:"",video:""});
+  renderCostumes();invalidate();readCostume(uid);
+}
+function agentRow(c,i){
+  const ag=st.agents||[];
+  if(!ag.length)return '<div class="note" style="margin:3px 0 0">No agent archives yet: put dance videos in raw/videos/&lt;choreographer&gt;/ and run the video cells.</div>';
+  const cur=ag.find(a=>a.name===c.agent);
+  return `<div class="f"><b>Agent ${String.fromCharCode(65+i)}</b> <select data-k="agent"><option value="">(none: sound only)</option>${ag.map(a=>`<option value="${esc(a.name)}"${a.name===c.agent?" selected":""}>${esc(a.name)} (${a.videos.length})</option>`).join("")}</select>${cur?`<select data-k="video"><option value="">video: agent chooses</option>${cur.videos.filter(v=>v.analysed).map(v=>`<option value="${v.uid}"${v.uid===c.video?" selected":""}>${esc(v.title.slice(0,30))}</option>`).join("")}</select>`:""}</div>`;
+}
+function personRow(c,i){
+  if(!c.agent&&!st.motion)return "";
+  const uid=c.video||st.motion||"";
+  const pl=(uid&&st.people[uid]&&st.people[uid].list)||[];
+  const n=pl.length||4,cur=(c.person===undefined||c.person===null)?"":String(c.person);
+  let h=`<div class="f"><b>Person</b> <select data-k="person" aria-label="Which person of the video this dancer copies"><option value="">auto</option>${Array.from({length:n},(_,j)=>`<option value="${j}"${cur===String(j)?" selected":""}>person ${j+1}${pl[j]?` (${pl[j].seconds} s)`:""}</option>`).join("")}</select>${pl.length?"":'<span class="note" style="margin:0">choose a video to see the people</span>'}</div>`;
+  if(pl.length>1)h+=`<div class="people">${pl.map((p,j)=>`<button type="button" class="pp" data-person="${j}" aria-pressed="${cur===String(j)}" title="Person ${j+1}, seen for ${p.seconds} s"><img src="/api/person_thumb?uid=${encodeURIComponent(uid)}&i=${j}" alt="Person ${j+1}"><span>${j+1}</span></button>`).join("")}</div>`;
+  return h;
+}
+function renderCostumes(){setTimeout(()=>{try{drawPath()}catch(e){}},0);
+  const box=$("#costumeSlot");
+  const subj=$("#oSubj"),keep=subj.value;
+  subj.innerHTML=st.costumes.length?st.costumes.map((c,i)=>`<option value="${i}">${i+1}: ${esc((st.byUid[c.uid]||{title:c.uid}).title.slice(0,24))}</option>`).join(""):'<option value="0">(no costumes)</option>';
+  if(keep&&+keep<st.costumes.length)subj.value=keep;
+  if(!st.costumes.length){box.innerHTML='<p class="note">No costumes yet. In Images, open "Costumes" and press "+ costume".</p>';return}
+  const sel=(k,opts,v)=>`<select data-k="${k}">${opts.map(o=>`<option${o===v?" selected":""}>${o}</option>`).join("")}</select>`;
+  box.innerHTML=st.costumes.map((c,i)=>{const it=st.byUid[c.uid]||{title:c.uid},ci=st.costInfo[c.uid];
+    let how="";
+    if(ci&&ci.wait)how='<span class="note" style="margin:3px 0 0">Reading the costume…</span>';
+    else if(ci&&ci.error)how=`<span class="msg err">${esc(ci.error)}</span>`;
+    else if(ci)how=`<details class="how"><summary>${esc(ci.model.garment)}${ci.model.legs?" with legs":""} · what was read</summary><img src="/api/cutout?path=${encodeURIComponent(ci.analysis)}" alt="Costume analysis"></details>`;
+    return `<div class="slot" data-i="${i}"><img src="/media/${c.uid}?w=120" alt=""><div style="min-width:0"><div class="t">${i+1}. ${esc(it.title)}</div><div class="f">${sel("side",["left","centre","right"],c.side)}${sel("depth",["front","mid","back"],c.depth)}</div>${agentRow(c,i)}${personRow(c,i)}${how}</div><button class="rm" data-rm aria-label="Remove costume">✕</button></div>`}).join("");
+}
+$("#costumeSlot").addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;const c=st.costumes[+e.target.closest(".slot").dataset.i];c[k]=e.target.value;if(k==="agent"){c.video="";c.person="";renderCostumes()}if(k==="video"){c.person="";loadPeople(c.video);renderCostumes()}invalidate()});
+$("#costumeSlot").addEventListener("click",e=>{
+  const pp=e.target.closest("[data-person]");
+  if(pp){const c=st.costumes[+pp.closest(".slot").dataset.i];c.person=String(c.person)===pp.dataset.person?"":pp.dataset.person;renderCostumes();invalidate();return}
+  if(!e.target.closest("[data-rm]"))return;st.costumes.splice(+e.target.closest(".slot").dataset.i,1);renderCostumes();invalidate()});
+function figSvg(c,k,i){
+  const m=c.model||{},mo=st.scene.spec.motion.chars[k],x=mo.x[i],z0=mo.z[i];
+  const X=u=>(x+u).toFixed(3),Z=z=>(7-(z+z0)).toFixed(3);
+  let s="";
+  [-1,1].forEach((sg,j)=>{const a=j===0?mo.legL[i]:mo.legR[i],L=.88*Math.cos(a),bot=.88-L,col=m.legs?m.leg:m.skin;
+    s+=`<rect x="${X(sg*.085-.06)}" y="${Z(.88)}" width=".12" height="${L.toFixed(3)}" fill="${col}"/><rect x="${X(sg*.085-.07)}" y="${Z(bot+.1)}" width=".14" height=".1" fill="${m.shoe}"/>`});
+  const rings=m.rings||[];
+  for(let r=0;r<rings.length-1;r++){const a=rings[r],b=rings[r+1],col=(m.mats||[])[b[3]]||m.torso;
+    s+=`<polygon points="${X(-a[1])},${Z(a[0])} ${X(a[1])},${Z(a[0])} ${X(b[1])},${Z(b[0])} ${X(-b[1])},${Z(b[0])}" fill="${col}"/>`}
+  const sr=m.shoulder_r||.2;
+  [-1,1].forEach((sg,j)=>{const a=j===0?mo.armL[i]:mo.armR[i],L=.68*Math.max(.25,Math.cos(a)),ax=sg*(sr*.95+.045);
+    s+=`<line x1="${X(ax)}" x2="${X(ax)}" y1="${Z(1.37)}" y2="${Z(1.37-L*.62)}" stroke="${m.sleeve}" stroke-width=".1" stroke-linecap="round"/><line x1="${X(ax)}" x2="${X(ax)}" y1="${Z(1.37-L*.62)}" y2="${Z(1.37-L)}" stroke="${m.skin}" stroke-width=".07" stroke-linecap="round"/>`});
+  s+=`<circle cx="${X(0)}" cy="${Z(1.6)}" r=".105" fill="${m.skin}"/><path d="M${X(-.105)},${Z(1.6)} A.105 .105 0 0 1 ${X(.105)},${Z(1.6)} Z" fill="${m.hair}"/>`;
+  return s;
+}
+function drawFront(){
+  const svg=$("#front");let h='<line x1="-6.5" x2="6.5" y1="7" y2="7" stroke="#2b2f38" stroke-width=".04"/>';
+  if(st.scene){
+    const sp=st.scene.spec,mo=sp.motion,i=Math.min(mo.n-1,Math.round(st.t*mo.hz)),items=[];
+    const cs=sceneAt(sp,st.t);
+    sp.set.filter(p=>(p.scene||0)===cs).forEach(p=>items.push({y:p.y,x:p.x,z:p.z,w:p.w,h:p.h,tex:p.texture,c:p.color,role:p.role,steps:p.steps}));
+    (sp.costumes||[]).forEach((c,k)=>items.push({y:mo.chars[k].y[i],fig:[c,k]}));
+    items.sort((a,b)=>b.y-a.y).forEach(p=>{
+      if(p.fig){h+=figSvg(p.fig[0],p.fig[1],i);return}
+      const y=7-(p.z+p.h);
+      if(!p.tex&&p.role==="stairs"){const n=p.steps||5;for(let k=0;k<n;k++){const hh=p.h*(k+1)/n;h+=`<rect x="${(p.x-p.w/2).toFixed(2)}" y="${(7-p.z-hh).toFixed(2)}" width="${p.w.toFixed(2)}" height="${hh.toFixed(2)}" fill="${p.c}" stroke="#0b0c0f" stroke-width=".03"/>`}return}
+      if(!p.tex&&p.role==="sculpture"){h+=`<ellipse cx="${p.x.toFixed(2)}" cy="${(y+p.h/2).toFixed(2)}" rx="${(p.w/2).toFixed(2)}" ry="${(p.h/2).toFixed(2)}" fill="${p.c}"/>`;return}
+      if(!p.tex&&(p.role==="column"||p.role==="platform")){h+=`<rect x="${(p.x-p.w/2).toFixed(2)}" y="${y.toFixed(2)}" width="${p.w.toFixed(2)}" height="${p.h.toFixed(2)}" fill="${p.c}" stroke="#0b0c0f" stroke-width=".03"/>`;return}
+      h+=p.tex?`<image href="/api/cutout?path=${encodeURIComponent(p.tex)}" x="${(p.x-p.w/2).toFixed(2)}" y="${y.toFixed(2)}" width="${p.w.toFixed(2)}" height="${p.h.toFixed(2)}" preserveAspectRatio="none"/>`:`<rect x="${(p.x-p.w/2).toFixed(2)}" y="${y.toFixed(2)}" width="${p.w.toFixed(2)}" height="${p.h.toFixed(2)}" fill="${p.c}"/>`;
+    });
+  }
+  svg.innerHTML=h;
+}
+
+
+/* ---------- paths the dancers walk along: one per dancer, drawn in its own box ---------- */
+const PATHCOL=["#ffd166","#4cc9f0","#f72585","#80ed99","#c77dff","#ff9f1c"];
+function nDancers(){return Math.max(1,Math.min(6,(st.costumes||[]).length))}
+function drawPath(){
+  const svg=$("#pathSvg");if(!svg)return;
+  const nd=nDancers(),sel=$("#pathWho");
+  if(sel&&sel.options.length!==nd){sel.innerHTML=Array.from({length:nd},(_,i)=>`<option value="${i}">Dancer ${i+1}</option>`).join("")}
+  if(st.pathSel>=nd)st.pathSel=0;if(sel)sel.value=st.pathSel;
+  while(st.paths.length<nd)st.paths.push([]);
+  let h='<rect x="-6" y="0" width="12" height="8" fill="none" stroke="#3a4050" stroke-width=".05"/>';
+  for(let x=-5;x<=5;x+=1)h+=`<line x1="${x}" x2="${x}" y1="0" y2="8" stroke="#1b2029" stroke-width=".02"/>`;
+  for(let y=1;y<8;y+=1)h+=`<line x1="-6" x2="6" y1="${y}" y2="${y}" stroke="#1b2029" stroke-width=".02"/>`;
+  if(st.scene)(st.scene.spec.set||[]).filter(p=>p.role!=="backdrop"&&(p.scene||0)===0).forEach(p=>{const g=p.geo,d=g?(g.kind==="steps"?g.n*g.d:g.d):0.2,y0=g?(g.kind==="steps"?p.y-(g.n-1)*g.d:p.y):p.y-0.1;h+=`<rect x="${(p.x-p.w/2).toFixed(2)}" y="${(8-y0-d).toFixed(2)}" width="${p.w.toFixed(2)}" height="${d.toFixed(2)}" fill="#8a4a3a" opacity=".55"/>`});
+  let used=0;
+  st.paths.slice(0,nd).forEach((pa,k)=>{if(pa.length>1){used++;const c=PATHCOL[k%PATHCOL.length];
+    h+=`<polyline points="${pa.map(q=>q[0].toFixed(2)+","+(8-q[1]).toFixed(2)).join(" ")}" fill="none" stroke="${c}" stroke-width="${k===st.pathSel?.14:.09}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    h+=`<circle cx="${pa[0][0].toFixed(2)}" cy="${(8-pa[0][1]).toFixed(2)}" r=".22" fill="${c}" stroke="#0f1218" stroke-width=".05"/><text x="${pa[0][0].toFixed(2)}" y="${(8-pa[0][1]+.12).toFixed(2)}" font-size=".32" fill="#0f1218" text-anchor="middle" font-weight="700">${k+1}</text>`}});
+  h+='<text x="0" y="7.9" font-size=".35" fill="#6b7384" text-anchor="middle">audience</text>';
+  svg.innerHTML=h;
+  const pi=$("#pathInfo");if(pi)pi.textContent=used?(used+" of "+nd+" dancer(s) have a path; the others move by themselves"):"no path: the dancers move by themselves";
+}
+function pathsForBuild(){
+  if(!$("#oPath").checked)return null;
+  const nd=nDancers(),out=[];let any=false;
+  for(let k=0;k<nd;k++){const pa=st.paths[k]||[];if(pa.length>1){any=true;out.push(pa.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)]))}else out.push(null)}
+  return any?out:null;
+}
+(function(){
+  const svg=$("#pathSvg");if(!svg)return;let down=false;
+  const cur=()=>st.paths[st.pathSel]||(st.paths[st.pathSel]=[]);
+  const pt=e=>{const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal;return[vb.x+(e.clientX-r.left)/r.width*vb.width,8-(vb.y+(e.clientY-r.top)/r.height*vb.height)]};
+  const clamp=q=>[Math.max(-5.8,Math.min(5.8,q[0])),Math.max(0.4,Math.min(7.6,q[1]))];
+  svg.addEventListener("pointerdown",e=>{down=true;svg.setPointerCapture(e.pointerId);st.paths[st.pathSel]=[clamp(pt(e))];drawPath()});
+  svg.addEventListener("pointermove",e=>{if(!down)return;const q=clamp(pt(e)),a=cur(),l=a[a.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>0.2){a.push(q);drawPath()}});
+  const up=()=>{down=false};svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
+  $("#pathWho").onchange=e=>{st.pathSel=+e.target.value;drawPath()};
+  $("#pathClear").onclick=()=>{st.paths[st.pathSel]=[];drawPath()};
+  $("#pathClearAll").onclick=()=>{st.paths=[[]];drawPath()};
+  drawPath();
+})();
+
+/* ---------- scene ---------- */
+function invalidate(){st.scene=null;stopPlay();$("#sendBtn").disabled=true;$("#renderBtn").disabled=true;$("#snapBtn").disabled=true;$("#saveMoveBtn").disabled=true;$("#playBtn").disabled=true;$("#scrub").disabled=true;$("#dlBtn").style.pointerEvents="none";$("#dlBtn").style.opacity=".45";$("#ctxMsg").textContent="";drawPlan();drawFront();drawPath();}
+$("#buildBtn").onclick=async()=>{
+  const btn=$("#buildBtn");btn.disabled=true;$("#buildMsg").className="msg";$("#buildMsg").textContent=(st.set||st.costumes.length)?"Building… cutting the set and costumes can take a minute.":"Building…";
+  const r=await api("/api/scene",{cues:st.cues,sound_uid:st.sound,set_uid:st.set,costumes:st.costumes,set_overrides:st.setOv,motion_uid:st.motion,extra_scenes:st.extra.map(x=>({uid:x.uid,start:x.start})),title:"Stage Atlas score",options:{seconds:+$("#oSeconds").value,reactivity:+$("#oReact").value,haze:+$("#oHaze").value,camera_mode:$("#oCam").value,camera_subject:+($("#oSubj").value||0),dance:$("#oDance").checked,roam:$("#oRoam").checked,look:$("#oLook").checked?"cinematic":"fast",dressing:$("#oDress").value,follow_light:$("#oFollow").checked,wrap_texture:$("#oWrap").checked,solid_set:$("#oSolid").checked,fill_wall:$("#oFill").checked,cloth:$("#oCloth").checked,dancers_front:$("#oFront").checked,followspot:$("#oSpot").checked,use_3d:$("#o3d").checked,paths:pathsForBuild(),curtain:$("#oCurtain").checked,intro:+$("#oIntro").value,outro:+$("#oOutro").value}});
+  btn.disabled=false;
+  if(r.error){$("#buildMsg").className="msg err";$("#buildMsg").textContent=r.error;return;}
+  st.scene=r;st.t=0;drawPath();
+  $("#buildMsg").className="msg ok";$("#buildMsg").textContent=`Ready: ${r.spec.cues.length} cue(s), ${r.spec.animation.seconds.toFixed(0)} s, ${r.spec.set.length} set piece(s), ${(r.spec.costumes||[]).length} costume(s).`;
+  $("#agentLog").innerHTML=(r.spec.agents||[]).map(a=>`<div><b>${esc(a.label)}</b> (${esc(a.choreographer)}): ${a.video?`“${esc(a.video)}”${a.mood?`, ${esc(a.mood)}`:""}${a.from_second!=null?`, from ${a.from_second} s`:""}. `:""}${esc(a.note||"")}</div>`).join("");
+  const cx=r.spec.context||{},parts=[];
+  if(r.spec.path_info)parts.push(`Your path: ${r.spec.path_info.moved} set piece(s) slid aside, ${r.spec.path_info.dropped} removed to keep it clear.`);
+  if(cx.set_tint)parts.push("The set colour tints every light and the stage is lit from the back.");
+  if((cx.costume_keys||[]).length)parts.push("Front spotlight(s) "+cx.costume_keys.map(k=>k.instrument+1).join(", ")+(r.spec.animation.follow_light?" follow the characters.":" light the costumes where they start."));
+  if(cx.camera_note)parts.push(cx.camera_note);
+  else if(r.spec.motion.shots&&r.spec.camera_mode!=="wide")parts.push("Camera: "+r.spec.motion.shots.map(s=>s.kind+(s.who>=0?" "+(s.who+1):"")).join(" → ")+".");
+  $("#ctxMsg").textContent=parts.join(" ");
+  if(r.set_info&&r.set_info.roles)$("#ctxMsg").textContent+=" Set pieces: "+Object.entries(r.set_info.roles).map(([k,v])=>v+" "+k).join(", ")+" ("+r.set_info.method+").";
+  const sc=$("#scrub");sc.max=r.spec.animation.seconds;sc.value=0;sc.disabled=false;$("#playBtn").disabled=false;
+  $("#sendBtn").disabled=false;$("#renderBtn").disabled=false;$("#snapBtn").disabled=false;$("#saveMoveBtn").disabled=!(r.spec.costumes||[]).length;const d=$("#dlBtn");d.href="/api/script/"+r.scene_id;d.style.pointerEvents="";d.style.opacity="";
+  drawTimeline();drawPlan();drawFront();
+};
+
+/* replicate scene_spec.state_at and sound_gain so the plan can move at 60 fps */
+function stateAt(t){
+  const cues=st.scene.spec.cues;let idx=0;cues.forEach((c,i)=>{if(c.time<=t)idx=i});
+  const cur=cues[idx];if(idx===0)return cur.instruments;
+  const prev=cues[idx-1],a=clamp((t-cur.time)/Math.max(cur.fade,1e-6),0,1);
+  return cur.instruments.map((q,k)=>{const p=prev.instruments[k];
+    return{on:q.on||p.on,target:q.target.map((v,j)=>lerp(p.target[j],v,a)),color:q.color.map((v,j)=>lerp(p.color[j],v,a)),power:lerp(p.power,q.power,a),pool:lerp(p.pool,q.pool,a),beam_deg:lerp(p.beam_deg,q.beam_deg,a)}});
+}
+function soundGain(t){
+  const s=st.scene.sound,r=st.scene.spec.animation.reactivity;if(!s)return[1,.5];
+  const i=Math.floor(clamp(t*s.hz,0,s.rms.length-1));let g=(1-r)+r*(.15+.85*s.rms[i]);
+  for(const o of s.onsets){const d=t-o;if(d>=0&&d<.12)g*=1+.6*r*(1-d/.12)}
+  return[g,s.centroid.length?s.centroid[Math.min(i,s.centroid.length-1)]:.5];
+}
+const rgb=c=>`rgb(${c.map(v=>Math.round(clamp(v,0,1)*255)).join(",")})`;
+function drawPlan(){
+  const svg=$("#plan"),H=9.5;let h="";
+  const Y=y=>(H-y).toFixed(3);
+  h+=`<rect x="-6" y="${Y(8)}" width="12" height="8" fill="#101216" stroke="#2b2f38" stroke-width=".05"/>`;
+  [["FOH",-2.5],["MID",3.0],["BACK",6.8]].forEach(([n,y])=>{h+=`<line x1="-6.4" x2="6.4" y1="${Y(y)}" y2="${Y(y)}" stroke="#2b2f38" stroke-width=".04" stroke-dasharray=".25 .2"/><text x="-6.9" y="${(H-y+.12).toFixed(2)}" fill="#6c7280" font-size=".42" font-family="Barlow Condensed,Arial Narrow,sans-serif">${n}</text>`});
+  h+=`<text x="0" y="${Y(-3.3)}" fill="#4a4f5a" font-size=".5" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif">audience</text>`;
+  if(!st.scene){
+    (st.meta?.instruments||[]).forEach(i=>{h+=`<circle cx="${i.position[0]}" cy="${Y(i.position[1])}" r=".2" fill="#9aa093"/>`});
+    svg.innerHTML=h;return;
+  }
+  const cs2=sceneAt(st.scene.spec,st.t);
+  for(const p of st.scene.spec.set.filter(q=>(q.scene||0)===cs2)){const w=p.w,x0=p.x-w/2;h+=`<rect x="${x0.toFixed(2)}" y="${Y(p.y)}" width="${w.toFixed(2)}" height="${Math.max(.16,p.thick||0).toFixed(2)}" fill="${p.color}" opacity="${p.role==="backdrop"?.55:.9}"/>`}
+  const mo=st.scene.spec.motion,mi=Math.min(mo.n-1,Math.round(st.t*mo.hz));
+  (st.scene.spec.costumes||[]).forEach((c,k)=>{const m=mo.chars[k],x=m.x[mi],y=m.y[mi],yw=m.yaw[mi],fx=Math.sin(yw),fy=-Math.cos(yw);
+    h+=`<circle cx="${x.toFixed(2)}" cy="${Y(y)}" r=".3" fill="${(c.model&&c.model.torso)||c.color}" stroke="#e6e4dc" stroke-width=".06"/><line x1="${x.toFixed(2)}" y1="${Y(y)}" x2="${(x+fx*.55).toFixed(2)}" y2="${Y(y+fy*.55)}" stroke="#e6e4dc" stroke-width=".09" stroke-linecap="round"/><text x="${x.toFixed(2)}" y="${(H-y+.1).toFixed(2)}" fill="#0c0d10" font-size=".3" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif">${k+1}</text>`});
+  if(mo.camera){const cp=mo.camera.pos[mi],ct=mo.camera.target[mi];
+    if(cp[1]>-3.2){h+=`<line x1="${cp[0].toFixed(2)}" y1="${Y(cp[1])}" x2="${ct[0].toFixed(2)}" y2="${Y(ct[1])}" stroke="#ffd24d" stroke-width=".05" stroke-dasharray=".2 .15" opacity=".7"/><circle cx="${cp[0].toFixed(2)}" cy="${Y(cp[1])}" r=".22" fill="#ffd24d"/>`}}
+  const states=stateAt(st.t),[g,tint]=soundGain(st.t),inst=st.scene.spec.instruments;
+  let pools="",beams="",dots="";
+  states.forEach((s,i)=>{
+    const [px,py]=inst[i].position,[tx,ty]=s.target,a=clamp(s.power*g,0,1),on=s.on&&a>.02;
+    if(on){const col=rgb(s.color),dx=tx-px,dy=ty-py,len=Math.hypot(dx,dy)||1,nx=-dy/len*s.pool,ny=dx/len*s.pool;
+      beams+=`<polygon points="${px},${Y(py)} ${(tx+nx).toFixed(2)},${Y(ty+ny)} ${(tx-nx).toFixed(2)},${Y(ty-ny)}" fill="${col}" opacity="${(.05+.22*a).toFixed(3)}"/>`;
+      pools+=`<circle cx="${tx.toFixed(2)}" cy="${Y(ty)}" r="${s.pool.toFixed(2)}" fill="${col}" opacity="${(.2+.7*a).toFixed(3)}"/>`}
+    dots+=`<circle cx="${px}" cy="${Y(py)}" r=".2" fill="${on?rgb(s.color):"#9aa093"}" stroke="#0c0d10" stroke-width=".04"/>`;
+  });
+  svg.innerHTML=h+`<g style="mix-blend-mode:screen">${beams}${pools}</g>`+dots;
+  // the interface takes the colour of the cue that is live
+  const cues=st.scene.spec.cues;let ci=0;cues.forEach((c,i)=>{if(c.time<=st.t)ci=i});
+  const it=st.byUid[cues[ci].uid];if(it)document.documentElement.style.setProperty("--gel",gelOf(it));
+  document.querySelectorAll(".cue").forEach((el,i)=>el.setAttribute("aria-current",i===ci));
+}
+function drawTimeline(){
+  const sc=st.scene,T=sc.spec.animation.seconds;let h="";
+  if(sc.sound){const s=sc.sound,n=s.rms.length;let d="M0 64";s.rms.forEach((v,k)=>{d+=` L${(k/s.hz/T*1000).toFixed(1)} ${(62-v*50).toFixed(1)}`});d+=` L${(n/s.hz/T*1000).toFixed(1)} 64Z`;h+=`<path d="${d}" fill="#3a3f4b"/>`;s.onsets.forEach(o=>{h+=`<line x1="${(o/T*1000).toFixed(1)}" x2="${(o/T*1000).toFixed(1)}" y1="48" y2="64" stroke="#8b909b" stroke-width="1"/>`})}
+  sc.spec.cues.forEach(c=>{const x=c.time/T*1000,x2=(c.time+c.fade)/T*1000,it=st.byUid[c.uid];h+=`<rect x="${x}" y="0" width="${Math.max(2,x2-x)}" height="10" fill="${gelOf(it||{})}"/><line x1="${x}" x2="${x}" y1="0" y2="64" stroke="${gelOf(it||{})}" stroke-width="1" opacity=".6"/>`});
+  h+=`<line id="head" x1="0" x2="0" y1="0" y2="64" stroke="#fff" stroke-width="2"/>`;
+  $("#tl").innerHTML=h;moveHead();
+}
+function moveHead(){const h=$("#head");if(h&&st.scene){const x=st.t/st.scene.spec.animation.seconds*1000;h.setAttribute("x1",x);h.setAttribute("x2",x)}$("#clock").textContent=st.t.toFixed(1)+" s";$("#scrub").value=st.t}
+function setT(t){st.t=clamp(t,0,st.scene.spec.animation.seconds);moveHead();drawPlan();drawFront()}
+const musicOff=()=>((st.scene&&st.scene.spec.timeline)||{}).music_start||0;
+$("#scrub").addEventListener("input",e=>{if(st.scene){if(st.audio){st.audio.currentTime=Math.max(0,+e.target.value-musicOff());st.audioOn=+e.target.value>=musicOff()}setT(+e.target.value)}});
+$("#tl").addEventListener("click",e=>{if(!st.scene)return;const r=e.currentTarget.getBoundingClientRect();const t=(e.clientX-r.left)/r.width*st.scene.spec.animation.seconds;if(st.audio){st.audio.currentTime=Math.max(0,t-musicOff());st.audioOn=t>=musicOff()}setT(t)});
+function stopPlay(){st.playing=false;cancelAnimationFrame(st.raf);if(st.audio){st.audio.pause();st.audio=null}$("#playBtn").textContent="Play"}
+function startPlay(){
+  if(!st.scene)return;
+  if(st.t>=st.scene.spec.animation.seconds-.05)st.t=0;
+  st.playing=true;$("#playBtn").textContent="Pause";
+  let t0=performance.now()-st.t*1000;
+  const am=$("#audioMsg");
+  if(st.scene.sound){
+    const a=new Audio("/media/"+st.scene.sound.uid);st.audio=a;a.preload="auto";a.volume=1;
+    am.className="msg";am.textContent="Sound: "+st.scene.sound.title;
+    a.addEventListener("error",()=>{am.className="msg err";am.textContent="The browser could not play this sound file ("+st.scene.sound.title+"). Lights still move. Try another sound.";if(st.audio===a)st.audio=null});
+    st.audioOn=false;
+  }else{am.className="msg";am.textContent="This stage was built without sound. Pick a sound (Sounds tab, Use as sound), then press Build stage again.";}
+  const tick=now=>{
+    if(!st.playing)return;
+    let t=(now-t0)/1000;
+    const tl=st.scene.spec.timeline,off=tl?tl.music_start:0;
+    if(st.audio){
+      if(!st.audioOn&&t>=off){st.audioOn=true;const a=st.audio;try{a.currentTime=Math.max(0,t-off)}catch(e){};a.play().catch(err=>{am.className="msg err";am.textContent="The browser blocked the sound ("+err.name+"). Press Play again, and check the tab is not muted.";})}
+      if(st.audioOn&&!st.audio.paused)t=st.audio.currentTime+off;
+      if(tl)st.audio.volume=t<tl.fade_start?1:Math.max(0,1-(t-tl.fade_start)/Math.max(tl.fade_end-tl.fade_start,.1));
+      else{const fo=(st.scene.spec.sound||{}).fade_out;if(fo)st.audio.volume=t<fo.start?1:Math.max(0,1-(t-fo.start)/Math.max(fo.end-fo.start,.1))}
+    }
+    if(t>=st.scene.spec.animation.seconds){setT(st.scene.spec.animation.seconds);stopPlay();return}
+    setT(t);st.raf=requestAnimationFrame(tick)};
+  st.raf=requestAnimationFrame(tick);
+}
+$("#playBtn").onclick=()=>st.playing?stopPlay():startPlay();
+$("#snapBtn").onclick=()=>{
+  if(!st.scene)return;const [el,az]=$("#snapView").value.split(","),img=$("#snapImg"),b=$("#snapBtn");
+  b.disabled=true;b.textContent="Drawing…";img.style.display="block";img.style.opacity=".4";
+  img.onload=img.onerror=()=>{img.style.opacity="1";b.disabled=false;b.textContent="3D snapshot"};
+  img.src=`/api/preview3d.png?scene_id=${st.scene.scene_id}&t=${st.t.toFixed(2)}&elev=${el}&azim=${az}&_=${Date.now()}`;
+};
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&!/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)&&st.scene){e.preventDefault();st.playing?stopPlay():startPlay()}});
+
+/* ---------- Blender ---------- */
+function blMsg(t,cls){const m=$("#blMsg");m.className="msg "+(cls||"");m.textContent=t}
+function serverCfg(){try{return JSON.parse($("#srv").value)}catch(e){blMsg("The MCP server command is not valid JSON.","err");return null}}
+$("#chkBtn").onclick=async()=>{const s=serverCfg();if(!s)return;blMsg("Connecting…");const r=await api("/api/blender/check",{server:s});
+  r.ok?blMsg(`Connected. Tools: ${r.tools.join(", ")}\nScripts will go to: ${r.code_tool}\nBlender add-on says: ${r.status||"(no status tool)"}`,"ok"):blMsg("Could not connect.\n"+(r.error||"")+(r.tools?"\nTools found: "+r.tools.join(", "):"")+"\nOpen Blender, turn the MCP add-on on, then try again.","err")};
+$("#sendBtn").onclick=async()=>{if(!st.scene)return;const s=serverCfg();if(!s)return;await api("/api/blender/check",{server:s});blMsg("Sending the stage to Blender…");$("#sendBtn").disabled=true;
+  const r=await api("/api/blender/send",{scene_id:st.scene.scene_id});$("#sendBtn").disabled=false;
+  if(!r.ok){blMsg(r.error||"Failed.","err");return}
+  const bad=/VERIFY: no collection|Could not read back/.test(r.verify||"");
+  blMsg((bad?"Blender received the script but the stage is not there.\n":"Done. Look in Blender for the collection \"StageAtlas\".\n")+"Script output: "+(r.output||"(nothing)")+"\nBlender says: "+(r.verify||"(no answer)"),bad?"err":"ok")};
+$("#pingBtn").onclick=async()=>{const s=serverCfg();if(!s)return;await api("/api/blender/check",{server:s});blMsg("Adding a test cube…");const r=await api("/api/blender/ping",{});
+  r.ok?blMsg("Sent. A cube should appear at the centre of the Blender scene (collection StageAtlas_ping).\n"+(r.output||""),"ok"):blMsg(r.error||"Failed.","err")};
+$("#renderBtn").onclick=async()=>{blMsg("Rendering one frame in Blender…");const r=await api("/api/blender/render",{frame:Math.max(1,Math.round(st.t*st.scene.spec.animation.fps)+1)});
+  if(r.ok){blMsg("Rendered.","ok");const i=$("#renderImg");i.src="/api/render.png?"+Date.now();i.style.display="block"}else blMsg(r.error||"Render failed.","err")};
+
+/* ---------- tabs, search form, start ---------- */
+function setTab(t){
+  st.tab=t;["image","sound","video"].forEach(k=>$("#tab-"+k).setAttribute("aria-selected",k===t));
+  $("#q").placeholder=t==="image"?'Search by words: "blue backlight, fog, empty stage"':t==="video"?'Search by words: "dancer alone, rehearsal, crowd, slow walk"':'Search by words: "slow drone, rain, metal hit"';
+  renderFilters();renderCatbar();search();
+}
+$("#tab-image").onclick=()=>setTab("image");$("#tab-sound").onclick=()=>setTab("sound");$("#tab-video").onclick=()=>setTab("video");
+$("#searchForm").addEventListener("submit",e=>{e.preventDefault();search()});
+$("#saveMoveBtn").onclick=async()=>{
+  const m=$("#saveMsg");m.className="msg";m.textContent="Saving…";
+  const r=await api("/api/save_motion",{scene_id:st.scene.scene_id});
+  if(r.error){m.className="msg err";m.textContent=r.error;return}
+  m.className="msg ok";m.textContent=`Saved as ${r.uid}. Find it in Videos, search "generated".`;
+  st.meta=await api("/api/meta");
+};
+$("#askBtn").onclick=async()=>{
+  const brief=$("#brief").value.trim(),m=$("#askMsg"),why=$("#askWhy");
+  if(!brief){m.className="msg err";m.textContent="Write a short brief first.";return}
+  m.className="msg";m.textContent="Searching and asking… a small model on CPU can take up to a minute.";why.textContent="";$("#askBtn").disabled=true;
+  const r=await api("/api/agent",{brief,model:$("#llm").value.trim()||"qwen2.5:3b"});
+  $("#askBtn").disabled=false;
+  if(r.error){m.className="msg err";m.textContent=r.error;return}
+  const p=r.plan;
+  const need=[...p.cues,p.set,...p.costumes,p.sound,p.video].filter(Boolean).filter(u=>!st.byUid[u]);
+  for(const u of need){try{const it=await api("/api/item/"+u);remember([it])}catch(e){}}
+  st.cues=[];p.cues.forEach((u,i)=>st.cues.push({uid:u,time:i*8,fade:i?3:0}));
+  st.set=p.set||null;st.setOv={};st.setInfo=null;
+  st.costumes=p.costumes.map((u,i)=>({uid:u,side:["left","right","centre"][i%3],depth:"mid"}));
+  st.motion=p.video||null;
+  if(p.sound)await setScore(p.sound);
+  $("#oCam").value=p.camera||"wide";
+  renderCues();renderSet();renderCostumes();renderMotion();invalidate();
+  if(st.set)readSet(false);
+  st.costumes.forEach(c=>readCostume(c.uid));
+  m.className=p.used_llm?"msg ok":"msg";m.textContent=p.used_llm?`Chosen by ${p.model}. Press Build stage.`:(p.note||"Chosen by search only.")+" Press Build stage.";
+  why.textContent=p.reason||"";
+};
+(async function start(){
+  st.meta=await api("/api/meta");
+  const m=st.meta,fc=m.facets.counts;
+  $("#status").innerHTML=`<span>${fc.image} images · ${fc.sound} sounds · ${fc.video||0} videos</span><span>${m.has_clip?"Words matched by CLIP":"Words matched as keywords"}</span><span>${m.has_clap?"sounds by CLAP":"sounds as keywords"}</span>`;
+  $("#srv").value=JSON.stringify(m.server,null,1);
+  try{st.agents=(await api("/api/agents")).agents||[]}catch(e){st.agents=[]}
+  renderFilters();renderCatbar();renderCues();renderSet();renderSet2();renderCostumes();renderMotion();lenHint();drawPlan();drawFront();search();
+})();
+</script>
+</body>
+</html>

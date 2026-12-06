@@ -1,0 +1,14 @@
+flask
+numpy
+scipy
+pillow
+opencv-python
+matplotlib
+pandas
+scikit-learn
+torch
+transformers
+ultralytics
+librosa
+soundfile
+requests
